@@ -371,14 +371,15 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ==========================================================================
-// 7. FORMULARIO DE CONTACTO CON VALIDACIÓN DE CONSENTIMIENTO EXPLÍCITO
+// 7. FORMULARIO DE CONTACTO REAL (Envío directo a kevinarias.daviss@gmail.com)
 // ==========================================================================
 const contactForm = document.getElementById('contact-form');
 const formStatus = document.getElementById('form-status');
 
-contactForm.addEventListener('submit', (e) => {
+contactForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const consentBox = document.getElementById('consent-privacy');
+  const submitBtn = contactForm.querySelector('button[type="submit"]');
 
   if (!contactForm.checkValidity() || !consentBox.checked) {
     formStatus.style.color = 'var(--danger)';
@@ -387,10 +388,49 @@ contactForm.addEventListener('submit', (e) => {
     return;
   }
 
-  formStatus.style.color = 'var(--success)';
-  formStatus.textContent = '¡Mensaje enviado! Recibirás confirmación con enlace directo para darte de baja cuando quieras.';
-  showVisualNotice('Mensaje enviado correctamente.');
-  contactForm.reset();
+  const nombre = document.getElementById('nombre').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const mensaje = document.getElementById('mensaje').value.trim();
+  const aceptaNovedades = document.getElementById('consent-updates').checked ? 'Sí (incluir enlace Darse de baja)' : 'No';
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Enviando...';
+  formStatus.style.color = 'var(--accent)';
+  formStatus.textContent = 'Enviando tu mensaje...';
+
+  try {
+    const response = await fetch('https://formsubmit.co/ajax/kevinarias.daviss@gmail.com', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        Nombre: nombre,
+        Correo: email,
+        Mensaje: mensaje,
+        'Acepta Política de Privacidad': 'Sí (consentimiento explícito)',
+        'Acepta novedades por correo': aceptaNovedades,
+        _subject: `Nuevo contacto desde tu Portafolio — ${nombre}`,
+        _replyto: email,
+        _template: 'table'
+      })
+    });
+
+    if (!response.ok) throw new Error('Error en el envío');
+
+    formStatus.style.color = 'var(--success)';
+    formStatus.textContent = '¡Mensaje enviado a kevinarias.daviss@gmail.com! Te responderé pronto.';
+    showVisualNotice('Mensaje enviado correctamente.');
+    contactForm.reset();
+  } catch (error) {
+    formStatus.style.color = 'var(--danger)';
+    formStatus.textContent = 'No se pudo enviar en este momento. Escríbeme directo a kevinarias.daviss@gmail.com o por WhatsApp.';
+    showVisualNotice('Error de conexión al enviar el formulario.');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Enviar mensaje';
+  }
 });
 
 // ==========================================================================
