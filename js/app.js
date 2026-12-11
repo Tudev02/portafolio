@@ -249,7 +249,7 @@ const legalContent = {
           <td>SIL Open Font License 1.1 (Libre comercial)</td>
         </tr>
         <tr>
-          <td>Mockups & Piezas <strong>KINETIC / PULSO</strong></td>
+          <td>Mockups & Piezas <strong>KINETIC / PULSO / SONORA</strong></td>
           <td>Creación original del autor (Tudev02)</td>
           <td>Derechos reservados · Exhibición de portafolio</td>
         </tr>
@@ -298,7 +298,7 @@ function openLegalSection(key) {
   legalModal.hidden = false;
   document.body.style.overflow = 'hidden';
 
-  // Eventos internos del modal de eliminación de datos
+  // 1. Borrado inmediato en almacenamiento local
   const wipeBtn = document.getElementById('btn-wipe-local');
   if (wipeBtn) {
     wipeBtn.addEventListener('click', () => {
@@ -312,14 +312,45 @@ function openLegalSection(key) {
     });
   }
 
+  // 2. Envío de solicitud de baja y borrado a kevinarias.daviss@gmail.com
   const delForm = document.getElementById('delete-request-form');
   if (delForm) {
-    delForm.addEventListener('submit', (e) => {
+    delForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const mail = document.getElementById('delete-email').value.trim();
+      const submitBtn = delForm.querySelector('button[type="submit"]');
       if (!mail) return;
-      closeAllModals();
-      showVisualNotice(`Solicitud de baja y borrado registrada para ${mail}.`);
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando solicitud...';
+
+      try {
+        const response = await fetch('https://formsubmit.co/ajax/kevinarias.daviss@gmail.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            Solicitud: 'Eliminación de datos y baja de comunicaciones',
+            Correo_del_solicitante: mail,
+            Fecha: new Date().toLocaleString('es-CO'),
+            _subject: `Solicitud de Baja / Borrado de Datos — ${mail}`,
+            _replyto: mail,
+            _template: 'table'
+          })
+        });
+
+        if (!response.ok) throw new Error('Error al procesar la solicitud');
+
+        closeAllModals();
+        showVisualNotice(`Solicitud de baja y borrado enviada para ${mail}.`);
+      } catch (error) {
+        showVisualNotice('No se pudo conectar. Escribe directo a kevinarias.daviss@gmail.com para procesar tu baja.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Confirmar eliminación de datos y darme de baja';
+      }
     });
   }
 }
