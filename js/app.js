@@ -285,8 +285,8 @@ const legalContent = {
       <h4>2. Solicitud de eliminación definitiva y baja de correos</h4>
       <p>Si enviaste un formulario o deseas darte de baja de comunicaciones, ingresa tu correo para procesar la supresión:</p>
       <form id="delete-request-form" style="margin-top: 0.85rem; display: flex; flex-direction: column; gap: 0.75rem;">
-        <input type="email" id="delete-email" required placeholder="tu-correo@ejemplo.com" style="padding: 0.7rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-page); color: var(--text-primary);" />
-        <button type="submit" class="btn btn-outline">Confirmar eliminación de datos y darme de baja</button>
+      <input type="email" id="delete-email" maxlength="120" required placeholder="tu-correo@ejemplo.com" style="padding: 0.7rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-page); color: var(--text-primary);" />        
+      <button type="submit" class="btn btn-outline">Confirmar eliminación de datos y darme de baja</button>
       </form>
     </div>
   `
